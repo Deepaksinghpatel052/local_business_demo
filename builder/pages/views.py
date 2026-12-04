@@ -23,11 +23,24 @@ from .launch import before_launch, spots
 log = logging.getLogger(__name__)
 
 
+@ratelimit("early-access", 5, 3600)
 def home(request):
+    """Home page. While free spots are left it shows the free website offer: a strip and the popup."""
     if request.GET.get("utm_source") and not request.user.is_authenticated:
         request.session["signup_source"] = ("utm:" + request.GET["utm_source"])[:80]
+    taken, left = spots()
+    quick = QuickJoinForm(request.POST if request.method == "POST" and left else None)
+    if quick.is_bound and quick.is_valid():
+        _join(request, quick, "popup")
+        return redirect(reverse("home") + "#offer")
+    total = settings.EARLY_OFFER_SPOTS
     return render(request, "pages/home.html", {
         "templates": Template.objects.filter(is_active=True),
+        "offer": left > 0, "quick": quick, "popup_open": quick.is_bound,
+        "popup_manual": request.user.is_authenticated, "left": left, "total": total,
+        "taken_pct": round(100 * taken / total) if total else 100,
+        "entry": EarlyAccess.objects.filter(pk=request.session.get("early_access")).first(),
+        "hero_designs": _hero_designs(_soon_designs()) if left else [],
     })
 
 
@@ -163,7 +176,8 @@ def _join(request, form, source):
         except IntegrityError:      # that email belongs to another sign-up
             pass
         request.session["early_access"] = entry.pk
-        messages.info(request, "You are already on the list, %s. We will contact you on launch day." % entry.name.split()[0])
+        messages.info(request, "You are already on the list, %s. %s" % (
+            entry.name.split()[0], "We will contact you on launch day." if before_launch() else "Our team will contact you soon."))
         return
     with transaction.atomic():
         entry = form.save(commit=False)
@@ -202,16 +216,19 @@ def _soon_designs():
 
 
 def _early_access_emails(entry):
-    launch = timezone.localtime(settings.LAUNCH_AT).strftime("%d %B %Y")
     business = entry.business_name or "your business"
+    # Before launch the coming soon page names the launch date; after it the home page popup has none.
+    launch = timezone.localtime(settings.LAUNCH_AT).strftime("%d %B %Y") if before_launch() else None
     if entry.free_offer:
         text = ("You are one of the first %d businesses, so your website for %s is free.\n\n"
-                "We launch on %s. Our team will call or WhatsApp you on %s to set it up."
-                % (settings.EARLY_OFFER_SPOTS, business, launch, entry.mobile))
+                % (settings.EARLY_OFFER_SPOTS, business)
+                + ("We launch on %s. Our team will call or WhatsApp you on %s to set it up." % (launch, entry.mobile) if launch else
+                   "Our team will call or WhatsApp you on %s within one working day to set it up." % entry.mobile))
     else:
-        text = ("All %d free websites are taken, but you are on our launch list for %s.\n\n"
-                "We launch on %s and will contact you on %s with a launch offer."
-                % (settings.EARLY_OFFER_SPOTS, business, launch, entry.mobile))
+        text = ("All %d free websites are taken, but you are on our list for %s.\n\n"
+                % (settings.EARLY_OFFER_SPOTS, business)
+                + ("We launch on %s and will contact you on %s with a launch offer." % (launch, entry.mobile) if launch else
+                   "Our team will contact you on %s with our current offer." % entry.mobile))
     try:
         if entry.email:
             send_branded([entry.email], "You're on the list for %s" % business,

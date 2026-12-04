@@ -1,5 +1,5 @@
 /* Coming soon page (templates/pages/coming_soon.html) */
-.soon { --ink: #0c0b1d; --glow-1: #6d5dff; --glow-2: #00c2a8; --hot: #ff7a59; overflow-x: clip; }
+.soon, .jp, .home-offer { --ink: #0c0b1d; --glow-1: #6d5dff; --glow-2: #00c2a8; --hot: #ff7a59; overflow-x: clip; }
 .soon-dark { position: relative; background: var(--ink); color: #fff; overflow: hidden; isolation: isolate; }
 .soon-dark::before, .soon-dark::after { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; border-radius: 50%; filter: blur(90px); opacity: .45; }
 .soon-dark::before { background: var(--glow-1); top: -180px; left: -140px; animation: soon-drift 14s ease-in-out infinite alternate; }
@@ -192,6 +192,16 @@ body.jp-lock { overflow: hidden; }
 }
 @media (min-width: 768px) { .soon-sticky { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .soon *, .soon *::before, .soon *::after { animation: none !important; transition: none !important; }
+  .soon *, .soon *::before, .soon *::after, .jp *, .jp *::before, .jp *::after, .home-offer *, .home-offer *::before, .home-offer *::after { animation: none !important; transition: none !important; }
   .marquee { overflow-x: auto; }
 }
+/* home page free offer strip (pages/home.html) */
+.home-offer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px 28px; padding: 26px 30px; border-radius: 24px; }
+.home-offer-text { flex: 1 1 380px; max-width: 640px; }
+.home-offer-title { margin: 12px 0 14px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
+.home-offer-title .grad { background: linear-gradient(90deg, #ffd36e, #ff7a59); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.home-offer-left { margin: 8px 0 0; font-size: 14px; color: #c9cbe0; }
+.home-offer-left strong { color: #fff; }
+.home-offer.is-done { justify-content: flex-start; flex-wrap: nowrap; gap: 16px; background: linear-gradient(135deg, #e9fbf1, #effcf8); border: 1px solid #c4f0d7; }
+.home-offer-ic { font-size: 30px; color: #12a26b; }
+@media (max-width: 575.98px) { .home-offer { padding: 22px 20px; } .home-offer .btn { width: 100%; } }

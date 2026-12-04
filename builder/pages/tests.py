@@ -98,3 +98,46 @@ class AfterLaunchTests(BaseTestCase):
 
     def test_empty_launch_setting_means_launched(self):
         self.assertEqual(self.client.get("/").status_code, 200)
+
+
+@override_settings(EARLY_OFFER_SPOTS=2)
+class HomeOfferTests(BaseTestCase):
+    """After launch the free website offer moves to the home page: a strip with the real count and the popup."""
+
+    def quick(self, n):
+        return self.client.post(reverse("home"), {"popup": "1", "q-name": "Ravi %d" % n, "q-mobile": "98765%05d" % n,
+                                                  "q-business_category": "bakery", "q-city": "Gwalior", "q-contact_consent": "on"})
+
+    def test_offer_strip_and_popup(self):
+        r = self.client.get(reverse("home"))
+        self.assertContains(r, "First 2 businesses get their website")
+        self.assertContains(r, "<strong>2 of 2</strong> free websites left")
+        self.assertContains(r, 'data-open="5000"')
+        self.assertContains(r, "within one working day")
+        self.assertNotContains(r, "data-countdown")                     # no launch date after launch
+
+    def test_popup_signup_from_home(self):
+        self.assertRedirects(self.quick(1), reverse("home") + "#offer", fetch_redirect_response=False)
+        e = EarlyAccess.objects.get()
+        self.assertEqual((e.source, e.free_offer), ("popup", True))
+        self.assertEqual(len(mail.outbox), 1)                           # team alert (works without a launch date)
+        r = self.client.get(reverse("home"))
+        self.assertContains(r, "You're on the list, Ravi!")
+        self.assertNotContains(r, 'id="join-popup"')
+
+    def test_popup_errors_reopen_popup(self):
+        r = self.client.post(reverse("home"), {"popup": "1", "q-name": "Ravi", "q-mobile": "123",
+                                               "q-business_category": "bakery", "q-city": "Gwalior"})
+        self.assertContains(r, 'data-open="now"')
+        self.assertFalse(EarlyAccess.objects.exists())
+
+    def test_no_offer_when_spots_are_gone(self):
+        self.quick(1)
+        self.client.session.flush()
+        self.quick(2)
+        self.client.session.flush()
+        r = self.client.get(reverse("home"))
+        self.assertNotContains(r, 'id="offer"')
+        self.assertNotContains(r, 'id="join-popup"')
+        self.quick(3)                                                    # a late post is ignored
+        self.assertEqual(EarlyAccess.objects.count(), 2)

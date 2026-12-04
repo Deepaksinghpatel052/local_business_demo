@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Create your business website free in 5 minutes{% endblock %}
+{% block extra_head %}{% if offer or entry %}<link rel="stylesheet" href="{% static 'css/soon.css' %}">{% endif %}{% endblock %}
 {% block main %}
 <section class="hero-app">
   <div class="container">
@@ -26,6 +28,32 @@
   </div>
 </section>
 
+{% if entry %}
+<section class="container mt-4" id="offer">
+  <div class="home-offer is-done">
+    <i class="bi bi-check-circle-fill home-offer-ic"></i>
+    <div>
+      <h2 class="h5 mb-1">You're on the list, {{ entry.name.split.0 }}!</h2>
+      <p class="mb-0">{% if entry.free_offer %}Your website{% if entry.business_name %} for <strong>{{ entry.business_name }}</strong>{% endif %} is <strong>free</strong>: you are one of the first {{ total }}.{% else %}The free spots were taken, but you are on our list.{% endif %} Our team will call or WhatsApp you within one working day.</p>
+    </div>
+  </div>
+</section>
+{% elif offer %}
+{# ---------- free website offer: real spots count; the button opens the popup (offer-popup.js) ---------- #}
+<section class="container mt-4" id="offer">
+  <div class="home-offer soon-dark">
+    <div class="soon-grid-bg"></div>
+    <div class="home-offer-text">
+      <span class="soon-pill"><span class="dot"></span> Limited offer</span>
+      <h2 class="home-offer-title">First {{ total }} businesses get their website <span class="grad">free</span></h2>
+      <div class="spots-bar"><div style="width: {{ taken_pct }}%"></div></div>
+      <p class="home-offer-left"><strong>{{ left }} of {{ total }}</strong> free websites left · No payment, no card. We set it up with you.</p>
+    </div>
+    <a class="btn btn-brand btn-lg btn-glow" href="#offer" data-jp-open><i class="bi bi-gift-fill"></i> Claim my free website</a>
+  </div>
+</section>
+{% endif %}
+
 <section class="container mt-5" id="designs">
   <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
     <div>
@@ -48,4 +76,7 @@
     <a class="btn btn-wa btn-lg" href="{{ support_wa }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
   </div>
 </section>
+{% if offer and not entry %}{% include "includes/offer_popup.html" %}{% endif %}
 {% endblock %}
+
+{% block scripts %}{% if offer and not entry %}<script src="{% static 'js/offer-popup.js' %}" defer></script>{% endif %}{% endblock %}
