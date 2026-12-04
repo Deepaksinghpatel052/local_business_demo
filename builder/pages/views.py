@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -36,6 +37,18 @@ def page(name):
         return render(request, "pages/%s.html" % name)
     view.__name__ = name
     return view
+
+
+def mcc_erp(request):
+    """/mcc-erp/: the page in templates/mcc_erp/, sent as it is (not run through Django templates).
+    index.html if there is one, otherwise the folder's first .html file, so the page keeps its own name."""
+    folder = settings.BASE_DIR / "templates" / "mcc_erp"
+    page = folder / "index.html"
+    if not page.is_file():
+        page = next(iter(sorted(folder.glob("*.html"))), None)
+    if page is None:
+        raise Http404("Add the page to builder/templates/mcc_erp/")
+    return HttpResponse(page.read_bytes(), content_type="text/html; charset=utf-8")
 
 
 class ContactForm(forms.Form):

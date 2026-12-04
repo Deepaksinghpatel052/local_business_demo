@@ -1,0 +1,388 @@
+<title>MCC Smart Construction ERP</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a client plan, plain and practical, Hinglish benefit lines
+   IDEA a construction site board: hi-vis yellow, asphalt ink, road markings, numbered signboards
+   PICTURE "Ek entry" route: one road through 5 stations from site mobile to owner dashboard, a token travelling it
+   COLOUR white ground, asphalt #1d2126, hi-vis yellow #ffc21a fields, safety orange #e8590c accent, AI violet #6741d9
+   TYPE Barlow Condensed 700 (signage) + Barlow
+   LAYOUT laptop: title row with key facts, route full width beneath, sticky chip nav; phone: stacked, route vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181c);--ink:light-dark(#1d2126,#eef0f2);--soft:light-dark(#5a626c,#aab2bb);--line:light-dark(#e3e5e8,#2c3238);--panel:light-dark(#f6f6f4,#1d2126);--hi:#ffc21a;--hiInk:#1d2126;--or:light-dark(#d9480f,#ff8a4c);--ai:light-dark(#6741d9,#b197fc);--aiBg:light-dark(#f3f0ff,#231d3a);--ok:light-dark(#2b8a3e,#69db7c);--okBg:light-dark(#ebfbee,#16291b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(36px,6vw,56px)}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+h3{font-size:22px}
+p{margin:0 0 8px}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);font-size:17px;max-width:70ch}
+.hero{background:var(--hi);color:var(--hiInk)}
+.hero .lead{color:#3b3f45}
+.toprow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.for{font-size:15px;margin-top:8px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{background:#1d2126;color:#fff;border-radius:6px;padding:9px 12px}
+.fact b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--hi)}
+.fact span{font-size:14px}
+.route{margin-top:22px;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.road{position:absolute;left:8%;right:8%;top:38px;height:14px;background:#1d2126;border-radius:7px}
+.road::after{content:"";position:absolute;left:10px;right:10px;top:6px;border-top:2px dashed #ffc21a}
+.token{position:absolute;top:-5px;left:0;width:24px;height:24px;border-radius:50%;background:var(--or);border:3px solid #fff;animation:go 7s ease-in-out infinite}
+@keyframes go{0%{left:0}90%,100%{left:calc(100% - 24px)}}
+@media(prefers-reduced-motion:reduce){.token{animation:none;left:calc(100% - 24px)}}
+.st{position:relative;text-align:center;font-size:14.5px;line-height:1.3}
+.st .ic{width:90px;height:90px;margin:0 auto 8px;border-radius:50%;background:#fff;border:4px solid #1d2126;display:grid;place-items:center}
+.st .ic svg{width:44px;height:44px}
+.st b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:8px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.navin{max-width:1240px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 14px Barlow,sans-serif;padding:7px 12px;border-radius:20px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--panel)}
+.chip:hover{border-color:var(--or);color:var(--or)}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:8px;padding:0 10px;background:var(--bg)}
+.search input{flex:1;border:0;outline:0;font:16px Barlow,sans-serif;padding:9px 0;background:transparent;color:var(--ink)}
+.found{font-size:14px;color:var(--or);font-weight:600;white-space:nowrap}
+.alt{background:var(--panel)}
+.table{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 17px "Barlow Condensed",sans-serif;background:#1d2126;color:#fff}
+td:first-child{color:var(--soft)}
+td:last-child{font-weight:600}
+.roles{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.rb{font:700 18px "Barlow Condensed",sans-serif;padding:10px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.rb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rolebox{border-left:5px solid var(--hi);background:var(--bg);padding:10px 14px;border-radius:0 8px 8px 0}
+.rolebox ul{margin:6px 0 0;padding-left:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;break-inside:avoid}
+.card.dim{opacity:.35}
+.card.lit{border-color:var(--or);box-shadow:0 0 0 2px var(--or) inset}
+.ch{display:flex;gap:12px;padding:12px 14px 8px;align-items:flex-start}
+.num{flex:none;width:52px;height:52px;border-radius:8px;background:var(--hi);color:#1d2126;display:grid;place-items:center;position:relative}
+.num svg{width:30px;height:30px}
+.num i{position:absolute;top:-6px;left:-6px;background:#1d2126;color:#fff;font:700 13px/20px Barlow,sans-serif;font-style:normal;width:22px;height:22px;border-radius:50%;text-align:center}
+.ch h3{margin-top:2px}
+.tag{display:inline-block;font:600 12.5px Barlow,sans-serif;padding:1px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--soft);margin-top:4px}
+.tag.c{border-color:var(--or);color:var(--or)}
+.fay{margin:0 14px 10px;background:var(--okBg);color:var(--ok);font-weight:600;padding:7px 10px;border-radius:6px;font-size:15px}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:9px 14px;font-weight:600;color:var(--or);list-style:none;min-height:44px;display:flex;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-weight:700;margin-right:8px;width:18px}
+details[open] summary::before{content:"–"}
+.det{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.det>div{padding:8px 14px 10px;font-size:15px}
+.det ol,.det ul{margin:4px 0 0;padding-left:18px}
+.how b{color:var(--or)}
+.aiq{background:var(--aiBg)}
+.aiq b{color:var(--ai)}
+.pick{margin:0 14px 12px;font:600 15px Barlow,sans-serif;border:2px dashed var(--or);color:var(--or);background:transparent;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:44px}
+.pick[aria-pressed=true]{background:var(--or);color:#fff;border-style:solid}
+.aiband{background:#1d2126;color:#fff}
+.aiband .lead{color:#c9ced4}
+.aigrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:14px}
+.ailist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aic{background:#262b31;border-radius:8px;padding:10px 12px;font-size:15px}
+.aic b{display:block;color:#b197fc;font:700 19px "Barlow Condensed",sans-serif}
+.phone{background:#0b141a;border-radius:22px;padding:14px;border:6px solid #3a4047;max-width:400px;justify-self:center;width:100%}
+.phone .bar{display:flex;align-items:center;gap:8px;color:#e9edef;font-weight:600;border-bottom:1px solid #2a3942;padding-bottom:8px;margin-bottom:10px}
+.phone .bar span{width:30px;height:30px;border-radius:50%;background:#6741d9;display:grid;place-items:center;font-size:13px}
+.msg{border-radius:8px;padding:7px 10px;margin:6px 0;font-size:15px;max-width:88%;line-height:1.4}
+.me{background:#005c4b;color:#e9edef;margin-left:auto}
+.bot{background:#202c33;color:#e9edef}
+.gantt{margin-top:14px;display:grid;gap:10px}
+.gr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:center}
+.gl b{display:block;font:700 19px "Barlow Condensed",sans-serif}
+.gl span{font-size:14px;color:var(--soft)}
+.track{position:relative;height:38px;background:repeating-linear-gradient(90deg,var(--panel) 0 calc(10% - 1px),var(--line) calc(10% - 1px) 10%);border-radius:6px}
+.bar2{min-width:56px;position:absolute;top:4px;bottom:4px;border-radius:5px;color:#1d2126;font:700 14px/30px Barlow,sans-serif;padding:0 8px;white-space:nowrap;overflow:hidden}
+.scale{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;font-size:13px;color:var(--soft)}
+.scale div:last-child{display:flex;justify-content:space-between}
+.mile{margin-top:10px;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.box ul,.box ol{margin:6px 0 0;padding-left:20px}
+.choice{position:sticky;bottom:0;z-index:4;background:#1d2126;color:#fff;padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.choice .in{max-width:1240px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.choice b{color:var(--hi)}
+.cbtn{font:600 15px Barlow,sans-serif;background:var(--hi);color:#1d2126;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:44px}
+.cbtn.g{background:transparent;color:#fff;border:1px solid #5a626c}
+#out{width:100%;font:15px Barlow,sans-serif;border-radius:8px;padding:8px;margin-top:6px}
+.next{background:var(--hi);color:#1d2126}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cta a{font:700 18px "Barlow Condensed",sans-serif;text-decoration:none;background:#1d2126;color:#fff;padding:12px 18px;border-radius:8px}
+.foot{font-size:14px;color:var(--soft)}
+.prt{display:none}
+@media(max-width:820px){.toprow,.aigrid,.two{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr);gap:4px}.road{left:43px;right:auto;top:20px;bottom:20px;width:14px;height:auto}.road::after{left:6px;right:auto;top:10px;bottom:10px;border-top:0;border-left:2px dashed #ffc21a}.token{left:-5px;top:0;animation:go2 7s ease-in-out infinite}.st{display:grid;grid-template-columns:100px minmax(0,1fr);text-align:left;align-items:center;gap:10px}.st .ic{margin:0;width:80px;height:80px}.gr,.scale{grid-template-columns:minmax(0,1fr)}.scale div:first-child{display:none}}
+@keyframes go2{0%{top:0}90%,100%{top:calc(100% - 24px)}}
+@media(max-width:520px){.ailist{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.choice{display:none!important}.nav,.choice,.pick,.roles,#searchHint,.scr,.rolebox{display:none!important}.prt{display:grid!important}.token{display:none}details>summary{display:none}.card{opacity:1!important}.band{padding-block:14px}body{font-size:13px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7h6M9 11h6M9 15h4" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18" stroke="currentColor" stroke-width="2"/><rect x="5" y="11" width="3" height="8" fill="currentColor"/><rect x="10.5" y="6" width="3" height="13" fill="currentColor"/><rect x="16" y="13" width="3" height="6" fill="currentColor"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="5" r="2.5" fill="currentColor"/></symbol>
+<symbol id="i-helmet" viewBox="0 0 24 24"><path d="M3 17h18M5 17c0-5 3-9 7-9s7 4 7 9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5v5M9 9l1-4h4l1 4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 3h3l3 12h11l2-8H6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="20" r="1.8" fill="currentColor"/><circle cx="18" cy="20" r="1.8" fill="currentColor"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 8v4M10 8v3M14 8v4M18 8v3" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M4 7h16" stroke="currentColor" stroke-width="2"/><path d="M4 7l-3 7h6zM20 7l-3 7h6z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4M12 11v10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 4h12M6 9h12M6 4h4a5 5 0 010 10H7l8 7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3M5 4h12l-3 4 3 4H5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 13h6M5 6l10-3 1 3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 21h4" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 10h5l3 3v3h-8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/></symbol>
+<symbol id="i-fuel" viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="18" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h10M14 8l4 3v7a2 2 0 004 0V9l-3-3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8zM2 13l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-team" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 20c.6-3.5 3-5 6-5s5.4 1.5 6 5M14 15c3-.6 6 .8 7 4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</defs></svg>
+
+<header class="band hero">
+ <div class="wrap">
+  <div class="toprow">
+   <div>
+    <h1>Smart Construction ERP<br>for Modern Concept Constructions</h1>
+    <p class="for">Ek entry, poori company update. Every activity at every site is entered once on mobile, and purchase, store, GST, accounts, billing and HR all update by themselves.</p>
+   </div>
+   <div class="facts">
+    <div class="fact"><b>12</b><span>modules, site to accounts</span></div>
+    <div class="fact"><b>AI</b><span>in every module</span></div>
+    <div class="fact"><b>12</b><span>extra time-saving features</span></div>
+    <div class="fact"><b>2 wks</b><span>attendance app live · full ERP in ~10 wks</span></div>
+   </div>
+  </div>
+  <div class="route" aria-label="How one entry flows through the company">
+   <div class="road"><div class="token"></div></div>
+   <div class="st"><div class="ic"><svg><use href="#i-phone"/></svg></div><div><b>1. Site entry</b>Engineer enters attendance, DPR, material, measurement on mobile</div></div>
+   <div class="st"><div class="ic"><svg><use href="#i-check"/></svg></div><div><b>2. Approval</b>Manager approves with one tap</div></div>
+   <div class="st"><div class="ic"><svg><use href="#i-db"/></svg></div><div><b>3. Auto update</b>Purchase, GST, stock and ledger update together</div></div>
+   <div class="st"><div class="ic"><svg><use href="#i-bill"/></svg></div><div><b>4. Bills &amp; alerts</b>Contractor bills, BOQ and BG/EMD alerts generate</div></div>
+   <div class="st"><div class="ic"><svg><use href="#i-chart"/></svg></div><div><b>5. Owner view</b>Live dashboard + WhatsApp report every evening</div></div>
+  </div>
+ </div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+ <div class="navin">
+  <div class="chips">
+   <a class="chip" href="#problems">Problems solved</a>
+   <a class="chip" href="#who">Who uses what</a>
+   <a class="chip" href="#modules">12 modules</a>
+   <a class="chip" href="#ai">AI</a>
+   <a class="chip" href="#extras">Extra features</a>
+   <a class="chip" href="#timeline">Timeline</a>
+   <a class="chip" href="#next">Next step</a>
+  </div>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.4"/></svg><input id="q" type="search" placeholder="Kya dhoondh rahe hain? e.g. GST, diesel, salary, tender" autocomplete="off"><span class="found" id="found"></span></label>
+ </div>
+</nav>
+
+<section class="band" id="problems">
+ <div class="wrap">
+  <h2>Problems it solves</h2>
+  <p class="lead">What happens today, and what changes from the first month.</p>
+  <div class="table"><table>
+   <thead><tr><th>Today</th><th>With the ERP</th></tr></thead>
+   <tbody id="probs"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band alt" id="who">
+ <div class="wrap">
+  <h2>Main kaun hoon? Who uses what</h2>
+  <p class="lead scr">Tap your role. The modules you'll use are highlighted below.</p>
+  <div class="prt two"><div class="box"><h3>Owner / Director</h3><ul><li>Live dashboard of all sites, cost and profit</li><li>Approve purchases and bills from mobile</li><li>WhatsApp report every evening</li><li>Ask the AI assistant anything, in Hindi</li></ul></div><div class="box"><h3>Head office &amp; accounts</h3><ul><li>Purchase entry once → GST, stock, ledger update</li><li>Contractor bills, payroll, tenders, accounts</li><li>Reports and Excel/Tally export</li></ul></div><div class="box"><h3>Site engineer / supervisor</h3><ul><li>Mobile app in Hindi/English, works offline</li><li>Attendance, labour, DPR with photos or voice</li><li>Material use, transfers and measurements</li></ul></div></div>
+  <div class="roles" role="group" aria-label="Choose role">
+   <button class="rb" data-role="owner" aria-pressed="true">Owner / Director</button>
+   <button class="rb" data-role="office" aria-pressed="false">Head office &amp; accounts</button>
+   <button class="rb" data-role="site" aria-pressed="false">Site engineer / supervisor</button>
+   <button class="rb" data-role="all" aria-pressed="false">Show all</button>
+  </div>
+  <div class="rolebox" id="rolebox"></div>
+ </div>
+</section>
+
+<section class="band" id="modules">
+ <div class="wrap">
+  <h2>The 12 modules</h2>
+  <p class="lead">Each card shows the benefit, how it works and what AI adds. Modules 1–6 are from your requirement; 7–12 are my suggestion.<span class="scr"> Tap <b>"How it works + AI"</b> for details, and <b>"Ye chahiye"</b> on the ones you want.</span></p>
+  <div class="grid" id="mods"></div>
+ </div>
+</section>
+
+<section class="band aiband" id="ai">
+ <div class="wrap">
+  <h2>AI: the smart layer</h2>
+  <p class="lead">Software that doesn't just store entries but reads, checks, warns and answers. You can ask it questions on WhatsApp, in Hindi.</p>
+  <div class="aigrid">
+   <div class="ailist" id="ailist"></div>
+   <div class="phone" aria-label="Example WhatsApp chat with the AI assistant">
+    <div class="bar"><span>AI</span>MCC Business Assistant</div>
+    <div class="msg me">Kaunsi site budget se upar chal rahi hai?</div>
+    <div class="msg bot">Site B (Sector 12) is 8% over budget. Main reason: steel is 6 tonnes above BOQ. Contractor Ramesh's last 2 bills are also higher than measured work.</div>
+    <div class="msg me">Is hafte kitna payment dena hai?</div>
+    <div class="msg bot">₹4.2 lakh to 5 suppliers and 3 contractors. 2 bills are waiting for your approval.</div>
+    <div class="msg me">Aaj kitni labour aayi?</div>
+    <div class="msg bot">142 across 4 sites. Site C is 18 short of plan; DPR says shuttering work is delayed.</div>
+   </div>
+  </div>
+  <p class="foot" style="color:#9aa3ad;margin-top:10px">Example chat with sample figures, to show how it will work.</p>
+ </div>
+</section>
+
+<section class="band alt" id="extras">
+ <div class="wrap">
+  <h2>12 extra features I suggest</h2>
+  <p class="lead">Beyond your requirement, to save time and stop money leaking.<span class="scr"> Tap <b>"Ye chahiye"</b> on the ones you like.</span></p>
+  <div class="grid" id="ext"></div>
+ </div>
+</section>
+
+<section class="band" id="timeline">
+ <div class="wrap">
+  <h2>Timeline: live in phases</h2>
+  <p class="lead">Phases run side by side, so you start using the software in <b>week 2</b> and get the complete system in about <b>10 weeks</b>. Each part goes live as soon as it is ready.</p>
+  <div class="scale"><div></div><div><span>Week 0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div></div>
+  <div class="gantt" id="gantt"></div>
+  <p class="mile"><b>Milestones:</b> demo in 3 days · attendance app live in week 2 · full site app in week 3 · office &amp; accounts in week 7 · everything, with AI, in about 10 weeks. Every week you get a demo on your own data.</p>
+  <div class="two">
+   <div class="box"><h3>How we will work</h3><ul><li>Weekly demo; training for office and site staff in Hindi/English</li><li>You own the code and all data</li><li>Hosting, daily backups, security and maintenance handled by me</li><li>Free bug fixes after each go-live</li></ul></div>
+   <div class="box"><h3>Outside services (I set these up)</h3><ul><li>GST and E-Way Bill through a government-authorised API/GSP</li><li>GPS and location permission on mobiles</li><li>SMS, email, WhatsApp and app notifications</li><li>Bank statement import; AI service for the AI layer</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band next" id="next">
+ <div class="wrap">
+  <h2>Next step</h2>
+  <div class="two">
+   <div><p style="font-size:18px">A <b>20-minute call</b> to confirm modules and features. Within <b>3 days</b> of the go-ahead, you'll get a <b>working demo</b> of the mobile attendance + DPR flow with your own site names, so your team can try it first.</p>
+    <div class="cta"><a href="https://wa.me/917999908258">WhatsApp Deepak</a><a href="tel:+917999908258">Call +91 79999 08258</a></div></div>
+   <div class="box" style="color:var(--ink)"><h3>Please share</h3><ol><li>Confirm modules 7–12, or send your full list of 12</li><li>Extra features you like from the list of 12</li><li>Number of sites, staff and labour; who will use the app</li><li>Do you use Tally or other accounting software?</li><li>Sample formats: BOQ, contractor bill, DPR, purchase invoice, RA bill</li></ol></div>
+  </div>
+  <p class="foot" style="color:#3b3f45;margin-top:16px"><b>Deepak Patel</b>, Senior Python Developer | Web, App &amp; AI Solutions (9+ years) · +91 79999 08258 · info@devnixplus.com · companyintel.in · businessbuilder.devnixplus.com</p>
+ </div>
+</section>
+
+<div class="choice" id="choice">
+ <div class="in"><span id="ccount">Ye chahiye: <b>0</b> selected</span>
+  <button class="cbtn" id="copy">Copy my choices for WhatsApp</button>
+  <button class="cbtn g" id="clear">Clear</button>
+  <span id="cmsg" style="font-size:14px"></span>
+ </div>
+ <textarea id="out" rows="3" hidden readonly></textarea>
+</div>
+
+<script>
+{
+const probs=[["Attendance in registers; proxy and wrong hours","GPS + selfie attendance; hours and overtime calculated automatically"],["Same purchase bill entered in 3–4 places","Enter once: Purchase Register, GST, stock and ledger update together"],["Contractor bills made by hand in Excel; calculation mistakes","Engineer enters measurements; bill with rates, advance and deductions ready in seconds"],["Material over-use found at the end of the project","BOQ vs actual checked daily; alert the same day"],["BG/EMD expiry or a tender document missed","Checklist shows missing documents; reminders before every expiry"],["Owner calls every site for updates","Live dashboard + WhatsApp summary every evening"]];
+document.getElementById('probs').innerHTML=probs.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('');
+
+const M=[
+{n:1,ic:"user",t:"Staff Attendance & HR",tag:"Mobile app + HO dashboard",r:["office","site","owner"],how:["Staff mark attendance in the app; GPS confirms they are at the site","Present, Absent or Half-day set automatically","Working hours and overtime calculated","Location during working hours (with permission); site-wise dashboard at HO; daily, weekly, monthly reports"],ai:["Face check on the selfie stops proxy attendance","Detects fake-GPS apps","Flags unusual patterns, e.g. the same person late every Monday"],f:"No registers, no proxy, salary on real hours.",k:"attendance gps hr staff overtime selfie"},
+{n:2,ic:"helmet",t:"Labour Attendance & DPR",tag:"Mobile app",r:["site","owner"],how:["Supervisor marks labour attendance by person and category (mason, helper, carpenter…)","Daily Progress Report from the app: work done, labour deployed, activities, photos","Site-wise DPR history; reports reach HO automatically"],ai:["Voice DPR: the supervisor speaks in Hindi, AI writes the report","Reads site photos for progress and safety (helmet, jacket)","Compares today's work with plan and warns of delay"],f:"DPR in 2 minutes, with photo proof, from every site daily.",k:"labour dpr progress report daily photo voice"},
+{n:3,ic:"cart",t:"Purchase Entry",tag:"One entry → 4 registers",r:["office","owner"],how:["Upload the purchase invoice","Enter or confirm the details","Submit: Purchase Register, GST Register, Inventory and Accounts Ledger all update together"],ai:["AI invoice reader: bill photo → vendor, GSTIN, items, rates, tax filled in","Catches duplicate bills and rates above the last purchase","Checks the vendor's GSTIN is valid"],f:"One entry instead of four; store, GST and accounts always match.",k:"purchase invoice gst register inventory ledger bill"},
+{n:4,ic:"bill",t:"Contractor Billing",tag:"Measurement → bill",r:["office","site","owner"],how:["Site engineer enters measurements","BOQ rates picked automatically","Quantity × Rate, then advance, deductions and security calculated","Contractor bill (PDF) generated and sent for approval"],ai:["Flags quantities above BOQ or earlier bills","Matches measurement items to BOQ items even when names differ","Warns before paying more than the work done"],f:"Correct bills in minutes; no over-payment.",k:"contractor billing measurement boq rate advance deduction security"},
+{n:5,ic:"scale",t:"BOQ vs Actual Consumption",tag:"Daily cost control",r:["office","owner"],how:["Approved BOQ quantities entered once per project","Purchases and daily consumption recorded","Balance calculated for every item","Alert on excess consumption"],ai:["Predicts overrun early: \"Cement will cross BOQ in 12 days\"","Spots wastage or theft patterns by site","Suggests what to order and when"],f:"Losses caught the same week, not at project end.",k:"boq actual consumption material excess alert cement steel"},
+{n:6,ic:"doc",t:"Tender Management",tag:"No missed document or date",r:["office","owner"],how:["Upload tender documents","Checked against a set checklist; missing documents shown","BG/EMD expiry notifications","Status: preparing, submitted, won, lost"],ai:["AI tender analyser: 100-page PDF → 1-page summary of eligibility, dates, documents, penalties","Builds the checklist automatically","Compares with tenders you won or lost before"],f:"Tender reading in minutes, not a full day.",k:"tender bg emd expiry checklist documents bid"},
+{n:7,ic:"box",t:"Inventory & Site Stores",tag:"Every site's store",c:1,r:["site","office"],how:["Site-wise stock: received, issued, balance","Material transfer between sites with approval","Low-stock alerts; reports by item and site"],ai:["Reorder suggestions from usage speed and upcoming work","Flags stock not moving (blocked money)"],f:"Work never stops for material; no idle stock.",k:"inventory stock store material transfer low stock"},
+{n:8,ic:"rupee",t:"Accounts & Ledgers",tag:"Linked to purchase and billing",c:1,r:["office","owner"],how:["Ledgers for suppliers, contractors and clients","Payments, receipts and bank statement import","Dues report; export for Tally / CA"],ai:["Auto bank reconciliation","30-day cash-flow forecast"],f:"Always know your cash and what's due.",k:"accounts ledger payment receipt bank tally ca cash"},
+{n:9,ic:"flag",t:"Project & Task Management",tag:"Plan vs actual",c:1,r:["owner","site"],how:["Projects, milestones and tasks with a responsible person","% progress from DPRs; plan vs actual timeline"],ai:["Delay prediction: which milestone will slip, and why"],f:"Problems seen weeks earlier; handover on time.",k:"project task milestone progress delay plan"},
+{n:10,ic:"wallet",t:"Payroll",tag:"Attendance → salary slip",c:1,r:["office"],how:["Salary from attendance, overtime and advances","Labour wages by category; salary slips; PF/ESI reports"],ai:["Flags unusual overtime or wage claims"],f:"Payroll in an hour, not two days.",k:"payroll salary wages pf esi advance slip"},
+{n:11,ic:"bell",t:"Approvals & Notifications",tag:"Approve from mobile",c:1,r:["owner","office"],how:["Approval flow for purchase, bills, expenses, transfers","One-tap approval; alerts by app, SMS, email, WhatsApp"],ai:["Puts urgent or risky requests first (high amount, new vendor)"],f:"No file waits on a table; every approval recorded.",k:"approval notification alert whatsapp sms"},
+{n:12,ic:"chart",t:"Reports & Owner Dashboard",tag:"Whole company on one screen",c:1,r:["owner","office"],how:["Site-wise cost, budget vs actual, cash flow, pending bills, attendance, progress","Excel/PDF export; daily WhatsApp summary"],ai:["AI Business Assistant: ask in Hindi or English, on the app or WhatsApp"],f:"Decisions from real numbers, anytime, anywhere.",k:"report dashboard owner budget cost profit"}];
+
+const E=[
+{ic:"chat",t:"Owner's daily WhatsApp report",d:"8 PM every day: attendance, DPR, purchases, material use, pending approvals and payments, for every site, in one message.",k:"whatsapp report owner daily"},
+{ic:"ruler",t:"Client RA bills & Measurement Book",d:"Running Account bills to your client or department from the same measurements, with an MB register and payment received vs pending.",k:"ra bill measurement book client government"},
+{ic:"truck",t:"Machinery & equipment",d:"JCB, mixer, crane, vehicles: hours, site, rent, service dates, breakdowns. See which machine is idle.",k:"machinery equipment jcb vehicle rent"},
+{ic:"fuel",t:"Diesel & fuel control",d:"Diesel per machine and vehicle vs hours worked; flags unusual use, a common leakage point.",k:"diesel fuel"},
+{ic:"bill",t:"Sub-contractor work orders",d:"Work orders with rates and scope; contractor billing is checked against them automatically.",k:"work order subcontractor"},
+{ic:"scale",t:"Vendor quote comparison",d:"Collect 3 quotes, compare side by side, approve the best; builds a rate history per item.",k:"vendor quote compare rate"},
+{ic:"cash",t:"Petty cash & site expenses",d:"Expenses with bill photo, limits per site and approvals: no loose slips.",k:"petty cash expense site"},
+{ic:"lock",t:"Document vault + expiry alerts",d:"Agreements, drawings, licences, insurance, vehicle papers stored safely, with reminders before expiry.",k:"document vault licence insurance expiry"},
+{ic:"shield",t:"Quality & safety checklists",d:"Daily checks (cube test, shuttering, safety gear) with photos; incident reports for client audits.",k:"quality safety checklist cube test"},
+{ic:"layers",t:"Drawing & revision control",d:"Only the latest approved drawing on the site app, so nobody builds from an old one.",k:"drawing revision"},
+{ic:"team",t:"Labour contractor compliance",d:"Labour count, wages, PF/ESI and labour-licence tracking per labour contractor.",k:"labour compliance pf esi licence"},
+{ic:"link",t:"Client progress link",d:"A simple link for your client with photos and % progress: fewer calls, more trust.",k:"client progress link photos"}];
+
+const AI=[["AI Invoice Reader","Bill photo → purchase entry filled in; duplicate and price checks"],["AI Tender Analyser","Tender PDF → 1-page summary, checklist, key dates"],["AI BOQ Matching","Bills, measurements and purchases matched to BOQ items"],["Voice DPR in Hindi","Supervisor speaks; AI writes the daily report"],["Photo AI","Progress and safety checks; face check for attendance"],["Predictions","Material overrun, project delay and cash-flow forecasts"]];
+document.getElementById('ailist').innerHTML=AI.map(a=>`<div class="aic"><b>${a[0]}</b>${a[1]}</div>`).join('');
+
+let picks=new Set();
+try{picks=new Set(JSON.parse(localStorage.getItem('mccPicks')||'[]'))}catch(e){}
+const pickBtn=id=>`<button class="pick" data-id="${id}" aria-pressed="${picks.has(id)}">${picks.has(id)?'✓ Ye chahiye':'+ Ye chahiye'}</button>`;
+
+document.getElementById('mods').innerHTML=M.map(m=>`<article class="card" data-k="${(m.t+' '+m.k).toLowerCase()}" data-r="${m.r.join(' ')}">
+<div class="ch"><div class="num"><i>${m.n}</i><svg><use href="#i-${m.ic}"/></svg></div><div><h3>${m.t}</h3><span class="tag">${m.tag}</span>${m.c?' <span class="tag c">to confirm</span>':''}</div></div>
+<div class="fay">Fayda: ${m.f}</div>
+<details><summary>How it works + AI</summary><div class="det"><div class="how"><b>How it works</b><ol>${m.how.map(x=>`<li>${x}</li>`).join('')}</ol></div><div class="aiq"><b>With AI</b><ul>${m.ai.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></details>
+${m.c?pickBtn('Module '+m.n+': '+m.t):''}</article>`).join('');
+
+document.getElementById('ext').innerHTML=E.map((e,i)=>`<article class="card" data-k="${(e.t+' '+e.k+' '+e.d).toLowerCase()}">
+<div class="ch"><div class="num"><i>${i+1}</i><svg><use href="#i-${e.ic}"/></svg></div><div><h3>${e.t}</h3></div></div>
+<p style="padding:0 14px;font-size:15.5px">${e.d}</p>${pickBtn('Extra: '+e.t)}</article>`).join('');
+
+const roleText={owner:["Live dashboard of all sites, cost and profit","Approve purchases and bills from mobile","WhatsApp report every evening","Ask the AI assistant anything, in Hindi"],office:["Purchase entry once → GST, stock, ledger update","Contractor bills, payroll, tenders, accounts","Reports and Excel/Tally export"],site:["Mobile app in Hindi/English, works offline","Attendance, labour, DPR with photos or voice","Material use, transfers and measurements"]};
+const roleName={owner:"Owner / Director",office:"Head office & accounts",site:"Site engineer / supervisor"};
+function setRole(r){
+ document.querySelectorAll('.rb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===r));
+ document.querySelectorAll('#mods .card').forEach(c=>{c.classList.toggle('lit',r!=='all'&&c.dataset.r.split(' ').includes(r))});
+ const box=document.getElementById('rolebox');
+ box.innerHTML=r==='all'?'<b>All 12 modules shown.</b> Pick a role to highlight what each person uses.':`<b>${roleName[r]} will:</b><ul>${roleText[r].map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin-top:6px">Your modules are outlined in orange in the <a href="#modules">12 modules</a> section.</p>`;
+}
+document.querySelectorAll('.rb').forEach(b=>b.addEventListener('click',()=>setRole(b.dataset.role)));
+setRole('owner');
+
+const q=document.getElementById('q'),found=document.getElementById('found');
+q.addEventListener('input',()=>{
+ const v=q.value.trim().toLowerCase();let n=0;
+ document.querySelectorAll('#mods .card,#ext .card').forEach(c=>{
+  const hit=!v||c.dataset.k.includes(v)||c.textContent.toLowerCase().includes(v);
+  c.classList.toggle('dim',!!v&&!hit);if(v&&hit){n++;const d=c.querySelector('details');if(d)d.open=true}
+ });
+ found.textContent=v?(n?n+' found':'No match'):'';
+});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=document.querySelector('#mods .card:not(.dim),#ext .card:not(.dim)');if(f&&q.value.trim())f.scrollIntoView({behavior:'smooth',block:'center'})}});
+
+const out=document.getElementById('out'),cmsg=document.getElementById('cmsg');
+function save(){try{localStorage.setItem('mccPicks',JSON.stringify([...picks]))}catch(e){}document.querySelector('#ccount b').textContent=picks.size;}
+document.body.addEventListener('click',e=>{
+ const b=e.target.closest('.pick');if(!b)return;
+ const id=b.dataset.id;picks.has(id)?picks.delete(id):picks.add(id);
+ b.setAttribute('aria-pressed',picks.has(id));b.textContent=picks.has(id)?'✓ Ye chahiye':'+ Ye chahiye';save();cmsg.textContent='';
+});
+document.getElementById('copy').addEventListener('click',async()=>{
+ if(!picks.size){cmsg.textContent='Pehle "Ye chahiye" select karein.';return}
+ const txt='MCC ERP: hume ye chahiye:\n'+[...picks].map((p,i)=>(i+1)+'. '+p).join('\n');
+ out.value=txt;out.hidden=false;
+ try{await navigator.clipboard.writeText(txt);cmsg.textContent='Copied. Paste it in WhatsApp to Deepak.'}catch(err){out.select();cmsg.textContent='Select the text below and copy it.'}
+});
+document.getElementById('clear').addEventListener('click',()=>{picks.clear();document.querySelectorAll('.pick').forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent='+ Ye chahiye'});out.hidden=true;cmsg.textContent='';save()});
+save();
+
+const G=[["Demo","Attendance + DPR on your site names",0,0.5,"#69db7c","Working demo in 3 days"],["1A. Site operations","Mobile app + web admin",0,3,"#ffc21a","Attendance live in week 2; labour, DPR, stock, payroll, dashboard by week 3"],["1B. Office & accounts","Purchase, billing, BOQ, tender",2,7,"#ff922b","Purchase → 4 registers, contractor bills, BOQ, tender, ledgers"],["2. Automation","GST / E-Way Bill, bank",6,9,"#74c0fc","GST/E-Way Bill API, bank reconciliation, auto alerts"],["3. AI layer","Smart features",7,10,"#b197fc","Invoice reader, tender analyser, voice DPR, AI assistant"]];
+document.getElementById('gantt').innerHTML=G.map(g=>`<div class="gr"><div class="gl"><b>${g[0]}</b><span>${g[1]} · ${g[3]<1?'in 3 days':'weeks '+g[2]+'–'+g[3]}</span></div><div class="track"><div class="bar2" style="left:${g[2]/10*100}%;width:${(g[3]-g[2])/10*100}%;background:${g[4]}" title="${g[5]}">${g[3]<1?'3 days':(g[3]-g[2])+' wks'}</div></div></div>`).join('');
+}
+</script>

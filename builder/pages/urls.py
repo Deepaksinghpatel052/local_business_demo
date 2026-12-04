@@ -11,4 +11,5 @@ urlpatterns = [
     path("refund-policy/", views.page("refund"), name="refund_policy"),
     path("contact/", views.contact, name="contact"),
     path("coming-soon/", views.coming_soon, name="coming_soon"),
+    path("mcc-erp/", views.mcc_erp, name="mcc_erp"),
 ]
